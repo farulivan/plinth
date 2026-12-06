@@ -71,7 +71,11 @@ trustPolicyExclude:
 engineStrict: true
 # Fail on a peer conflict instead of warning. Missing peers are still
 # installed automatically (autoInstallPeers, on by default); a peer present at
-# an incompatible version is what fails, on the pull request that brings it.
+# an incompatible version is what fails. Only an install that resolves checks
+# peers. A frozen install, which CI and both images run, takes the lockfile as
+# written, so a conflict that reaches the lockfile passes every check on the
+# pull request that brings it and fails the next resolve instead, usually
+# Renovate's lockfile update.
 strictPeerDependencies: true
 
 # Overrides hold a transitive package at a patched release when one exists.
@@ -240,6 +244,22 @@ overrides:
   # A caret on a 0.x minor already stops short of 0.82.0, so this cannot
   # drift onto SDK 3. Lift it when inngest does.
   "@opentelemetry/auto-instrumentations-node": "^0.81.2"
+  # @opentelemetry/api is held on 1.9 for peer compatibility, not for an
+  # advisory. Every SDK 2 package in the tree (core, resources, the
+  # sdk-trace packages, sdk-node, sdk-logs, sdk-metrics and the propagators,
+  # all under inngest) caps its API peer below 1.10.0, and 2.12.1, the newest
+  # SDK 2 release, still does. inngest and Sentry 11 depend on the API at
+  # ^1.9, so without this it floats to 1.10.0 and every resolving install
+  # fails under strictPeerDependencies. SDK 3 is the line that takes 1.10
+  # (">=1.10.0 <1.11.0"), so this comes out with the bundle ceiling above,
+  # when inngest moves to SDK 3.
+  #
+  # pnpm applies an override to peer ranges as well, so while this stands
+  # every API peer in the lockfile reads ~1.9.1, and strictPeerDependencies
+  # cannot flag a package that needs 1.10. Anything that brings SDK 3 in,
+  # such as a Sentry or inngest major, has to be checked against this by
+  # hand.
+  "@opentelemetry/api": "~1.9.1"
   # systeminformation (GHSA-3f7j-7jwc-fxfj): Windows command injection in
   # services() through Unicode quotation marks. It arrives under the same
   # inngest bundle, through instrumentation-host-metrics, which the api never
