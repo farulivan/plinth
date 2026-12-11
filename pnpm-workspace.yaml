@@ -197,6 +197,22 @@ overrides:
   # WebP and AVIF. 4.1.0 is inside the ^4.0.1 Astro declares; the astro bump
   # alone left 4.0.2 locked.
   svgo: "^4.1.0"
+  # css-what (GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4):
+  # parse() and stringify() overflow the stack on deeply nested selectors, and
+  # parse() passes raw `{`, `}` and `@` through to the stringified output.
+  # The only parent is svgo, directly and through css-select, and Astro loads
+  # svgo only from svgoOptimizer(), behind experimental.svgOptimizer, which
+  # site-builder's astro.config.mjs does not set. Even switched on, it would
+  # read the templates' own SVGs, never a tenant's selector.
+  #
+  # Both parents declare ^7.0.0 and no 7.x carries the fix, so this crosses a
+  # major, like the glob and brace-expansion 5.x pins. 8.0.0's only breaking
+  # change is dropping the CommonJS build, with an engines floor of Node
+  # 20.19, the first line that can require() an ES module. svgo is ESM and
+  # takes css-select's ESM build, and our Node 26 would load the CommonJS one
+  # anyway; the parse and stringify API is unchanged. Scoped to 7 so a later
+  # consumer on an older line gets weighed on its own.
+  css-what@7: "^8.1.0"
   # protobufjs (GHSA-j3f2-48v5-ccww): reached only through @grpc/proto-loader
   # and dockerode, which testcontainers uses to run the RLS probe's Postgres
   # (ADR-0002), and never built into an image. It sat on the accepted list
@@ -329,11 +345,3 @@ auditConfig:
     # accepting cross-origin requests; nothing runs `esbuild serve`, in CI or
     # in either image.
     - GHSA-67mh-4wv8-2f99
-    # picomatch through 4.0.7, the latest release, so nothing patched exists
-    # yet. It is reached through Astro (directly and via unstorage's
-    # anymatch), Vite, Vitest and tinyglobby, and the Rollup commonjs plugin
-    # inside Sentry's Next.js build plugin. The ReDoS needs the attacker to
-    # write the glob pattern itself (`+(*)`, `+(*a)`). Every pattern those tools
-    # compile comes from their own config or ours, and no first-party code
-    # imports a glob library.
-    - GHSA-fc5q-39xc-vjpf
