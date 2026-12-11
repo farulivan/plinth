@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: superfly/flyctl-actions/setup-flyctl@98172f70657cb3e15db199af139be99bd3e61200 # master
+      - uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master
       # App-scoped deploy token (`fly tokens create deploy -a plinth-farulivan-api`), stored
       # as a repo secret — least privilege, not an account token. Builds on Fly's
       # remote builders, so the runner needs no Docker and the whole monorepo is
