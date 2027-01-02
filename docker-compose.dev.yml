@@ -70,7 +70,7 @@ services:
     # The un-versioned upstreams (inngest, srh) are digest-pinned so dev and CI
     # stay reproducible; Renovate bumps the digests. postgres, redis and the
     # S3 gateway keep semantic version tags.
-    image: inngest/inngest:latest@sha256:a6ea4b400866077bb8def2d59ffda37cbe3b80d5a3b1ca0548fc809fc812b9bd
+    image: inngest/inngest:latest@sha256:46dd0f8bbc66964113abeeb7d2cabc378653ba406715682fcac3cf6df3b08256
     command: "inngest dev -u http://host.docker.internal:4000/api/inngest --no-discovery"
     ports:
       - "8288:8288"
